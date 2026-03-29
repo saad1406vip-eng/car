@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0f">
+<title>صيانة سيارتي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #18181f;
+    --border: #2a2a35;
+    --accent: #e8a020;
+    --accent2: #ff6b35;
+    --text: #f0f0f5;
+    --muted: #888898;
+    --danger: #e84040;
+    --success: #30c87a;
+    --card-shadow: 0 4px 24px rgba(0,0,0,0.5);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; overflow:hidden; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px 10px;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent));
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .car-icon {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .header-text h1 {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .header-text p {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Rajdhani', sans-serif;
+    letter-spacing: 1px;
+  }
+  .total-badge {
+    margin-right: auto;
+    background: rgba(232,160,32,0.1);
+    border: 1px solid rgba(232,160,32,0.3);
+    border-radius: 8px;
+    padding: 4px 10px;
+    text-align: center;
+  }
+  .total-badge .amount {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent);
+    font-family: 'Rajdhani', sans-serif;
+  }
+  .total-badge .label {
+    font-size: 9px;
+    color: var(--muted);
+    display: block;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-shrink: 0;
+  }
+  .stat-item {
+    flex: 1;
+    padding: 8px 6px;
+    text-align: center;
+    border-left: 1px solid var(--border);
+  }
+  .stat-item:last-child { border-left: none; }
+  .stat-val {
+    font-size: 16px;
+    font-weight: 700;
+    font-family: 'Rajdhani', sans-serif;
+    color: var(--accent);
+  }
+  .stat-lbl {
+    font-size: 9px;
+    color: var(--muted);
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .tab {
+    flex: 1;
+    padding: 10px 4px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .tab-icon { font-size: 16px; display: block; margin-bottom: 2px; }
+
+  /* CONTENT */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .content::-webkit-scrollbar { width: 3px; }
+  .content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* RECORD CARDS */
+  .record-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+    cursor: pointer;
+  }
+  .record-card:hover { border-color: var(--accent); }
+  .card-header {
+    display: flex;
+    align-items: center;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .card-date-block {
+    background: rgba(232,160,32,0.1);
+    border: 1px solid rgba(232,160,32,0.25);
+    border-radius: 8px;
+    padding: 4px 10px;
+    text-align: center;
+    flex-shrink: 0;
+    min-width: 70px;
+  }
+  .card-date-block .day {
+    font-size: 20px;
+    font-weight: 700;
+    font-family: 'Rajdhani', sans-serif;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .card-date-block .month-year {
+    font-size: 9px;
+    color: var(--muted);
+  }
+  .card-info { flex: 1; min-width: 0; }
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-meta {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .card-cost {
+    font-size: 15px;
+    font-weight: 700;
+    font-family: 'Rajdhani', sans-serif;
+    color: var(--accent2);
+    flex-shrink: 0;
+  }
+  .card-body {
+    padding: 0 14px 12px;
+    display: none;
+  }
+  .card-body.open { display: block; }
+  .parts-list {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.8;
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+  }
+  .parts-list span {
+    display: inline-block;
+    background: rgba(255,255,255,0.05);
+    border-radius: 4px;
+    padding: 1px 7px;
+    margin: 2px 2px;
+    font-size: 11px;
+    border: 1px solid var(--border);
+  }
+  .cost-type {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 8px;
+    text-align: left;
+    font-family: 'Rajdhani', sans-serif;
+  }
+  .card-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .btn-sm {
+    padding: 6px 14px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+  }
+  .btn-edit {
+    background: rgba(232,160,32,0.15);
+    color: var(--accent);
+    border: 1px solid rgba(232,160,32,0.3);
+  }
+  .btn-delete {
+    background: rgba(232,64,64,0.1);
+    color: var(--danger);
+    border: 1px solid rgba(232,64,64,0.2);
+  }
+
+  /* CATEGORY TAGS */
+  .category-tag {
+    display: inline-block;
+    font-size: 9px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 600;
+    margin-right: 4px;
+  }
+  .cat-engine { background: rgba(255,107,53,0.15); color: var(--accent2); }
+  .cat-body { background: rgba(48,200,122,0.12); color: var(--success); }
+  .cat-tires { background: rgba(100,150,255,0.12); color: #7ab0ff; }
+  .cat-electrical { background: rgba(200,100,255,0.12); color: #d070ff; }
+  .cat-transmission { background: rgba(255,200,50,0.12); color: #ffc832; }
+  .cat-other { background: rgba(150,150,150,0.12); color: var(--muted); }
+
+  /* ADD FORM */
+  .form-section { margin-bottom: 14px; }
+  .form-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: block;
+  }
+  .form-input, .form-textarea, .form-select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Cairo', sans-serif;
+    font-size: 13px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+    direction: rtl;
+  }
+  .form-input:focus, .form-textarea:focus, .form-select:focus {
+    border-color: var(--accent);
+  }
+  .form-textarea { min-height: 80px; resize: vertical; }
+  .form-row { display: flex; gap: 10px; }
+  .form-row .form-section { flex: 1; }
+  .btn-primary {
+    width: 100%;
+    padding: 13px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn-primary:active { opacity: 0.8; }
+  .parts-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--muted);
+  }
+  .chip.selected {
+    background: rgba(232,160,32,0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .chip-input-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .chip-input-row input {
+    flex: 1;
+  }
+  .btn-add-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--accent);
+    font-size: 18px;
+    padding: 0 12px;
+    cursor: pointer;
+  }
+
+  /* CHART */
+  .chart-bar-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .chart-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    color: var(--muted);
+  }
+  .bar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .bar-label {
+    font-size: 10px;
+    width: 70px;
+    text-align: left;
+    color: var(--muted);
+    flex-shrink: 0;
+    font-family: 'Rajdhani', sans-serif;
+  }
+  .bar-track {
+    flex: 1;
+    background: var(--surface2);
+    border-radius: 4px;
+    height: 8px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    transition: width 0.8s ease;
+  }
+  .bar-val {
+    font-size: 11px;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    color: var(--accent);
+    width: 55px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* CATEGORY FILTER */
+  .filter-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .filter-bar::-webkit-scrollbar { display: none; }
+  .filter-btn {
+    flex-shrink: 0;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .filter-btn.active {
+    background: rgba(232,160,32,0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* SEARCH */
+  .search-wrap { position: relative; margin-bottom: 10px; }
+  .search-wrap .form-input { padding-right: 36px; }
+  .search-icon { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+
+  /* EMPTY */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+  }
+  .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 13px; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--success);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: transform 0.3s;
+    z-index: 999;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 100;
+    align-items: flex-end;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-radius: 20px 20px 0 0;
+    width: 100%;
+    max-height: 90dvh;
+    overflow-y: auto;
+    padding: 20px 16px 30px;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .modal-handle {
+    width: 40px; height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 16px;
+  }
+  .modal-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--accent);
+  }
+  .btn-cancel {
+    width: 100%;
+    padding: 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--muted);
+    font-family: 'Cairo', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    margin-top: 10px;
+  }
+
+  /* PARTS QUICK SELECT */
+  .parts-group { margin-bottom: 12px; }
+  .parts-group-title {
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="car-icon">🚗</div>
+    <div class="header-text">
+      <h1>فورد قراند ماركيز</h1>
+      <p>GRAND MARQUIS 2004 · MAINTENANCE LOG</p>
+    </div>
+    <div class="total-badge">
+      <div class="amount" id="totalAmount">0</div>
+      <span class="label">إجمالي ريال</span>
+    </div>
+  </div>
+</header>
+
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-val" id="statCount">0</div>
+    <div class="stat-lbl">صيانة</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-val" id="statYears">-</div>
+    <div class="stat-lbl">سنوات</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-val" id="statAvg">0</div>
+    <div class="stat-lbl">متوسط/صيانة</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-val" id="statLast">-</div>
+    <div class="stat-lbl">آخر صيانة</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('records')">
+    <span class="tab-icon">📋</span>السجل
+  </div>
+  <div class="tab" onclick="switchTab('add')">
+    <span class="tab-icon">➕</span>إضافة
+  </div>
+  <div class="tab" onclick="switchTab('stats')">
+    <span class="tab-icon">📊</span>الإحصائيات
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- RECORDS TAB -->
+  <div class="page active" id="page-records">
+    <div class="search-wrap">
+      <input class="form-input" type="text" placeholder="بحث في السجلات..." id="searchInput" oninput="renderRecords()">
+      <span class="search-icon">🔍</span>
+    </div>
+    <div class="filter-bar" id="filterBar">
+      <div class="filter-btn active" onclick="setFilter('all', this)">الكل</div>
+      <div class="filter-btn" onclick="setFilter('محرك', this)">🔧 محرك</div>
+      <div class="filter-btn" onclick="setFilter('كفرات', this)">🛞 كفرات</div>
+      <div class="filter-btn" onclick="setFilter('بوية', this)">🎨 بوية</div>
+      <div class="filter-btn" onclick="setFilter('ناقل حركة', this)">⚙️ ناقل حركة</div>
+      <div class="filter-btn" onclick="setFilter('كهرباء', this)">⚡ كهرباء</div>
+      <div class="filter-btn" onclick="setFilter('فرامل', this)">🛑 فرامل</div>
+    </div>
+    <div id="recordsList"></div>
+  </div>
+
+  <!-- ADD TAB -->
+  <div class="page" id="page-add">
+    <div class="section-title">سجل صيانة جديدة</div>
+
+    <div class="form-row">
+      <div class="form-section">
+        <label class="form-label">التاريخ</label>
+        <input class="form-input" type="date" id="newDate">
+      </div>
+      <div class="form-section">
+        <label class="form-label">التكلفة (ريال)</label>
+        <input class="form-input" type="number" id="newCost" placeholder="0">
+      </div>
+    </div>
+
+    <div class="form-section">
+      <label class="form-label">وصف الصيانة</label>
+      <input class="form-input" type="text" id="newTitle" placeholder="مثال: تغيير زيت وفلتر">
+    </div>
+
+    <div class="form-section">
+      <label class="form-label">التصنيف</label>
+      <select class="form-select" id="newCategory">
+        <option value="محرك">🔧 محرك</option>
+        <option value="ناقل حركة">⚙️ ناقل حركة</option>
+        <option value="فرامل">🛑 فرامل</option>
+        <option value="كفرات">🛞 كفرات</option>
+        <option value="بوية">🎨 بوية وهيكل</option>
+        <option value="كهرباء">⚡ كهرباء</option>
+        <option value="تكييف">❄️ تكييف</option>
+        <option value="صيانة شاملة">🔩 صيانة شاملة</option>
+        <option value="أخرى">📌 أخرى</option>
+      </select>
+    </div>
+
+    <div class="form-section">
+      <label class="form-label">نوع التكلفة</label>
+      <select class="form-select" id="newCostType">
+        <option value="قطع + شغل يد">قطع + شغل يد</option>
+        <option value="قطع فقط">قطع فقط</option>
+        <option value="شغل يد فقط">شغل يد فقط</option>
+      </select>
+    </div>
+
+    <div class="form-section">
+      <label class="form-label">القطع والأعمال</label>
+      <div class="parts-group">
+        <div class="parts-group-title">محرك وزيوت</div>
+        <div class="parts-chips" id="quickParts1">
+          <span class="chip" onclick="toggleChip(this)">زيت محرك</span>
+          <span class="chip" onclick="toggleChip(this)">فلتر زيت</span>
+          <span class="chip" onclick="toggleChip(this)">فلتر هواء</span>
+          <span class="chip" onclick="toggleChip(this)">بواجي</span>
+          <span class="chip" onclick="toggleChip(this)">كويل</span>
+          <span class="chip" onclick="toggleChip(this)">صفاية بنزين</span>
+          <span class="chip" onclick="toggleChip(this)">طرمبة ماء</span>
+          <span class="chip" onclick="toggleChip(this)">بلف حرارة</span>
+          <span class="chip" onclick="toggleChip(this)">سير توقيت</span>
+        </div>
+      </div>
+      <div class="parts-group">
+        <div class="parts-group-title">ناقل حركة وفرامل</div>
+        <div class="parts-chips">
+          <span class="chip" onclick="toggleChip(this)">زيت قير</span>
+          <span class="chip" onclick="toggleChip(this)">فلتر قير</span>
+          <span class="chip" onclick="toggleChip(this)">صوفة قير</span>
+          <span class="chip" onclick="toggleChip(this)">أقمشة أمامي</span>
+          <span class="chip" onclick="toggleChip(this)">أقمشة خلفي</span>
+          <span class="chip" onclick="toggleChip(this)">رمان خلفي</span>
+          <span class="chip" onclick="toggleChip(this)">دفرنس</span>
+          <span class="chip" onclick="toggleChip(this)">زيت دفرنس</span>
+        </div>
+      </div>
+      <div class="parts-group">
+        <div class="parts-group-title">تعليق وتوجيه</div>
+        <div class="parts-chips">
+          <span class="chip" onclick="toggleChip(this)">أذرعة</span>
+          <span class="chip" onclick="toggleChip(this)">مقصات</span>
+          <span class="chip" onclick="toggleChip(this)">جوزات</span>
+          <span class="chip" onclick="toggleChip(this)">عمود توازن</span>
+          <span class="chip" onclick="toggleChip(this)">طرمبة دركسون</span>
+          <span class="chip" onclick="toggleChip(this)">خرط هوبات</span>
+        </div>
+      </div>
+      <div class="parts-group">
+        <div class="parts-group-title">متنوع</div>
+        <div class="parts-chips">
+          <span class="chip" onclick="toggleChip(this)">بطارية</span>
+          <span class="chip" onclick="toggleChip(this)">كفرات</span>
+          <span class="chip" onclick="toggleChip(this)">رديتر</span>
+          <span class="chip" onclick="toggleChip(this)">قزاز</span>
+          <span class="chip" onclick="toggleChip(this)">مساحات</span>
+          <span class="chip" onclick="toggleChip(this)">شمعات LED</span>
+          <span class="chip" onclick="toggleChip(this)">بوية</span>
+          <span class="chip" onclick="toggleChip(this)">تلميع</span>
+        </div>
+      </div>
+      <div class="chip-input-row">
+        <input class="form-input" type="text" id="customPart" placeholder="أضف قطعة أو عمل...">
+        <button class="btn-add-chip" onclick="addCustomPart()">+</button>
+      </div>
+      <div class="parts-chips" id="customPartsArea"></div>
+    </div>
+
+    <div class="form-section">
+      <label class="form-label">ملاحظات إضافية</label>
+      <textarea class="form-textarea" id="newNotes" placeholder="ملاحظات..."></textarea>
+    </div>
+
+    <button class="btn-primary" onclick="saveRecord()">💾 حفظ السجل</button>
+  </div>
+
+  <!-- STATS TAB -->
+  <div class="page" id="page-stats">
+    <div class="section-title">التكلفة السنوية</div>
+    <div class="chart-bar-wrap">
+      <div id="yearChart"></div>
+    </div>
+
+    <div class="section-title">التوزيع حسب التصنيف</div>
+    <div class="chart-bar-wrap">
+      <div id="catChart"></div>
+    </div>
+
+    <div class="section-title">أعلى 3 صيانات تكلفةً</div>
+    <div id="topRecords"></div>
+  </div>
+
+</div><!-- end content -->
+
+<!-- Toast -->
+<div class="toast" id="toast">تم الحفظ ✓</div>
+
+<!-- Delete Confirm Modal -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🗑️ تأكيد الحذف</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px;">هل أنت متأكد من حذف هذا السجل؟ لا يمكن التراجع.</p>
+    <button class="btn-primary" style="background:var(--danger);margin-bottom:0" onclick="confirmDelete()">حذف</button>
+    <button class="btn-cancel" onclick="closeModal()">إلغاء</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const INITIAL_DATA = [
+  {
+    id: 1, date: '2020-11-27',
+    title: 'صيانة شاملة',
+    category: 'صيانة شاملة',
+    cost: 9630,
+    costType: 'قطع + شغل يد',
+    parts: ['أذرعة','مقصات','جوزات','عمود توازن','منظم هواء','فلتر قير','فلتر هواء','صفاية بنزين','2 كويل','سير','ماء رديتر','صوفة أمامية وخلفية','طرمبة دركسون','أقمشة أمامية وخلفية','بواجي','وزن أذرعة','رديتر','منظم مكيف','مساحات','تكاية','شمعات LED','سلك جلنط'],
+    notes: ''
+  },
+  {
+    id: 2, date: '2021-11-06',
+    title: 'تغيير رديتر وطرمبة ماء وبلف حرارة',
+    category: 'محرك',
+    cost: 1135,
+    costType: 'قطع + شغل يد',
+    parts: ['رديتر','طرمبة ماء','بلف حرارة'],
+    notes: 'المرة الثالثة'
+  },
+  {
+    id: 3, date: '2021-12-12',
+    title: 'تغيير أقمشة خلفية',
+    category: 'فرامل',
+    cost: 290,
+    costType: 'قطع + شغل يد',
+    parts: ['أقمشة خلفية'],
+    notes: ''
+  },
+  {
+    id: 4, date: '2022-05-06',
+    title: 'تجديد بوية شاملة + اكسسوارات',
+    category: 'بوية',
+    cost: 5270,
+    costType: 'قطع + شغل يد',
+    parts: ['بوية','شغل يد','قطع خارجية','تلميع','غطاء تانكي','تظليل','لمبات','شاشة'],
+    notes: 'شغل يد البوية 2800 ريال'
+  },
+  {
+    id: 5, date: '2022-09-16',
+    title: 'تغيير الكفرات',
+    category: 'كفرات',
+    cost: 840,
+    costType: 'قطع فقط',
+    parts: ['كفرات'],
+    notes: ''
+  },
+  {
+    id: 6, date: '2022-10-02',
+    title: 'زيت قير وفلتر وأقمشة ودفرنس',
+    category: 'ناقل حركة',
+    cost: 1560,
+    costType: 'قطع + شغل يد',
+    parts: ['زيت قير','فلتر قير','وجه','صوفة قير خلفي','أقمشة أمامي','أقمشة خلفي','بواجي','صفاية بنزين','زيت دفرنس'],
+    notes: ''
+  },
+  {
+    id: 7, date: '2023-02-19',
+    title: 'بطارية ودفرنس وطرمبة ماء',
+    category: 'محرك',
+    cost: 1970,
+    costType: 'قطع + شغل يد',
+    parts: ['بطارية','دفرنس خلفي كامل','طرمبة ماء'],
+    notes: ''
+  },
+  {
+    id: 8, date: '2023-07-30',
+    title: 'تغيير قزاز أمامي',
+    category: 'بوية',
+    cost: 350,
+    costType: 'قطع فقط',
+    parts: ['قزاز أمامي'],
+    notes: ''
+  },
+  {
+    id: 9, date: '2023-11-28',
+    title: 'بواجي وفلاتر وصوفة عكس ورمان',
+    category: 'ناقل حركة',
+    cost: 1360,
+    costType: 'قطع + شغل يد',
+    parts: ['بواجي','فلتر بنزين','فلتر قير','صوفة عكس','رمان خلفي'],
+    notes: ''
+  },
+  {
+    id: 10, date: '2024-01-06',
+    title: 'أقمشة خلفية وخرط هوبات وشكمان',
+    category: 'فرامل',
+    cost: 470,
+    costType: 'قطع + شغل يد',
+    parts: ['أقمشة خلفية','خرط هوبات','تلحيم وشد القزوز','شكمان'],
+    notes: ''
+  },
+  {
+    id: 11, date: '2024-07-01',
+    title: 'أقمشة أمامي وخلفي مع خرط',
+    category: 'فرامل',
+    cost: 300,
+    costType: 'قطع + شغل يد',
+    parts: ['أقمشة أمامي','أقمشة خلفي','خرط هوبات'],
+    notes: ''
+  },
+  {
+    id: 12, date: '2025-09-25',
+    title: 'تجديد بوية شاملة + قطع وصيانة',
+    category: 'بوية',
+    cost: 5150,
+    costType: 'قطع + شغل يد',
+    parts: ['بوية','أساس رصاصي','تونر','فنش','شطرطون','غراء 3M','هوبات خلفية','أقمشة','بواجي','فلتر زيت','زيت','صفاية بنزين','زيق أبواب ورفارف','زيق صدامات','تلميع','اكسسوارات'],
+    notes: ''
+  },
+  {
+    id: 13, date: '2025-12-26',
+    title: 'تغيير البطارية',
+    category: 'كهرباء',
+    cost: 300,
+    costType: 'قطع فقط',
+    parts: ['بطارية أسيدلكو'],
+    notes: ''
+  },
+  {
+    id: 14, date: '2026-03-15',
+    title: 'تغيير الكفرات سوماتومو تايلندي',
+    category: 'كفرات',
+    cost: 0,
+    costType: 'قطع فقط',
+    parts: ['كفرات سوماتومو تايلندي'],
+    notes: 'ضمان ثلاث سنوات'
+  }
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let records = [];
+let activeFilter = 'all';
+let pendingDeleteId = null;
+let editingId = null;
+let customParts = [];
+let nextId = 100;
+
+function loadData() {
+  try {
+    const saved = localStorage.getItem('ford_maintenance_v2');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      records = parsed.records || INITIAL_DATA;
+      nextId = parsed.nextId || (Math.max(...records.map(r => r.id)) + 1);
+    } else {
+      records = [...INITIAL_DATA];
+      nextId = 100;
+      saveData();
+    }
+  } catch(e) { records = [...INITIAL_DATA]; }
+}
+
+function saveData() {
+  localStorage.setItem('ford_maintenance_v2', JSON.stringify({ records, nextId }));
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function switchTab(tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  const tabs = ['records','add','stats'];
+  document.querySelectorAll('.tab')[tabs.indexOf(tab)].classList.add('active');
+  if (tab === 'stats') renderStats();
+  if (tab === 'add' && !editingId) resetForm();
+}
+
+// ============================================================
+// RECORDS
+// ============================================================
+function setFilter(f, el) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderRecords();
+}
+
+function renderRecords() {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  let filtered = [...records].sort((a,b) => b.date.localeCompare(a.date));
+  if (activeFilter !== 'all') filtered = filtered.filter(r => r.category === activeFilter || r.parts.some(p => p.includes(activeFilter)));
+  if (q) filtered = filtered.filter(r =>
+    r.title.includes(q) || r.parts.some(p => p.includes(q)) || r.notes.includes(q) || r.category.includes(q)
+  );
+
+  const container = document.getElementById('recordsList');
+  if (!filtered.length) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">🔍</div><p>لا توجد سجلات مطابقة</p></div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(r => {
+    const d = new Date(r.date);
+    const day = d.getDate().toString().padStart(2,'0');
+    const monthYear = d.toLocaleDateString('ar-SA', { month: 'short', year: '2-digit' });
+    const catClass = getCatClass(r.category);
+    const costDisplay = r.cost ? r.cost.toLocaleString('ar') + ' ﷼' : 'غير محدد';
+    return `
+    <div class="record-card" onclick="toggleCard(${r.id})">
+      <div class="card-header">
+        <div class="card-date-block">
+          <div class="day">${day}</div>
+          <div class="month-year">${monthYear}</div>
+        </div>
+        <div class="card-info">
+          <div class="card-title">${r.title}</div>
+          <div class="card-meta">
+            <span class="category-tag ${catClass}">${r.category}</span>
+            <span style="font-size:10px">${r.costType}</span>
+          </div>
+        </div>
+        <div class="card-cost">${costDisplay}</div>
+      </div>
+      <div class="card-body" id="body-${r.id}">
+        <div class="parts-list">
+          ${r.parts.map(p => `<span>${p}</span>`).join('')}
+        </div>
+        ${r.notes ? `<div style="font-size:11px;color:var(--muted);margin-top:8px;padding:8px 10px;background:var(--surface2);border-radius:6px;">📝 ${r.notes}</div>` : ''}
+        <div class="cost-type">💰 ${r.costType}</div>
+        <div class="card-actions">
+          <button class="btn-sm btn-edit" onclick="event.stopPropagation();editRecord(${r.id})">✏️ تعديل</button>
+          <button class="btn-sm btn-delete" onclick="event.stopPropagation();deleteRecord(${r.id})">🗑️ حذف</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  updateHeaderStats();
+}
+
+function toggleCard(id) {
+  const body = document.getElementById('body-' + id);
+  body.classList.toggle('open');
+}
+
+function getCatClass(cat) {
+  const m = { 'محرك':'cat-engine','بوية':'cat-body','كفرات':'cat-tires','كهرباء':'cat-electrical','ناقل حركة':'cat-transmission','فرامل':'cat-tires','صيانة شاملة':'cat-engine','تكييف':'cat-engine','أخرى':'cat-other' };
+  return m[cat] || 'cat-other';
+}
+
+function updateHeaderStats() {
+  const total = records.reduce((s,r) => s + (r.cost||0), 0);
+  document.getElementById('totalAmount').textContent = total.toLocaleString('ar');
+  document.getElementById('statCount').textContent = records.length;
+  if (records.length) {
+    const dates = records.map(r => r.date).sort();
+    const yr1 = new Date(dates[0]).getFullYear();
+    const yr2 = new Date(dates[dates.length-1]).getFullYear();
+    document.getElementById('statYears').textContent = yr1 === yr2 ? yr1 : `${yr1}-${yr2}`;
+    document.getElementById('statAvg').textContent = Math.round(total / records.length).toLocaleString('ar');
+    const lastDate = new Date(dates[dates.length-1]);
+    document.getElementById('statLast').textContent = lastDate.toLocaleDateString('ar-SA', { month: 'short', year: '2-digit' });
+  }
+}
+
+// ============================================================
+// ADD / EDIT
+// ============================================================
+function resetForm() {
+  editingId = null;
+  customParts = [];
+  document.getElementById('newDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('newCost').value = '';
+  document.getElementById('newTitle').value = '';
+  document.getElementById('newCategory').value = 'محرك';
+  document.getElementById('newCostType').value = 'قطع + شغل يد';
+  document.getElementById('newNotes').value = '';
+  document.getElementById('customPartsArea').innerHTML = '';
+  document.querySelectorAll('.chip.selected').forEach(c => c.classList.remove('selected'));
+  document.querySelector('.modal-title') && (document.querySelector('.modal-title').textContent = '➕ سجل صيانة جديدة');
+}
+
+function toggleChip(el) { el.classList.toggle('selected'); }
+
+function addCustomPart() {
+  const inp = document.getElementById('customPart');
+  const val = inp.value.trim();
+  if (!val) return;
+  customParts.push(val);
+  const area = document.getElementById('customPartsArea');
+  const span = document.createElement('span');
+  span.className = 'chip selected';
+  span.textContent = val;
+  span.dataset.custom = val;
+  span.onclick = function() { this.remove(); customParts = customParts.filter(p => p !== val); };
+  area.appendChild(span);
+  inp.value = '';
+}
+
+function getSelectedParts() {
+  const chips = [...document.querySelectorAll('#page-add .chip.selected')].map(c => c.dataset.custom || c.textContent.trim());
+  return [...new Set(chips)];
+}
+
+function saveRecord() {
+  const date = document.getElementById('newDate').value;
+  const cost = parseInt(document.getElementById('newCost').value) || 0;
+  const title = document.getElementById('newTitle').value.trim();
+  const category = document.getElementById('newCategory').value;
+  const costType = document.getElementById('newCostType').value;
+  const notes = document.getElementById('newNotes').value.trim();
+  const parts = getSelectedParts();
+
+  if (!date || !title) { showToast('يرجى إدخال التاريخ والوصف', true); return; }
+
+  if (editingId) {
+    const idx = records.findIndex(r => r.id === editingId);
+    records[idx] = { id: editingId, date, title, category, cost, costType, parts, notes };
+  } else {
+    records.push({ id: nextId++, date, title, category, cost, costType, parts, notes });
+  }
+
+  saveData();
+  showToast(editingId ? '✓ تم التعديل' : '✓ تم الحفظ');
+  resetForm();
+  switchTab('records');
+}
+
+function editRecord(id) {
+  const r = records.find(x => x.id === id);
+  if (!r) return;
+  editingId = id;
+  switchTab('add');
+  setTimeout(() => {
+    document.getElementById('newDate').value = r.date;
+    document.getElementById('newCost').value = r.cost || '';
+    document.getElementById('newTitle').value = r.title;
+    document.getElementById('newCategory').value = r.category;
+    document.getElementById('newCostType').value = r.costType;
+    document.getElementById('newNotes').value = r.notes || '';
+    // Set chips
+    document.querySelectorAll('#page-add .chip:not([data-custom])').forEach(c => {
+      if (r.parts.includes(c.textContent.trim())) c.classList.add('selected');
+    });
+    // Custom parts
+    const area = document.getElementById('customPartsArea');
+    area.innerHTML = '';
+    customParts = [];
+    const knownChips = [...document.querySelectorAll('#page-add .chip:not([data-custom])')].map(c => c.textContent.trim());
+    r.parts.filter(p => !knownChips.includes(p)).forEach(p => {
+      customParts.push(p);
+      const span = document.createElement('span');
+      span.className = 'chip selected';
+      span.textContent = p;
+      span.dataset.custom = p;
+      span.onclick = function() { this.remove(); customParts = customParts.filter(x => x !== p); };
+      area.appendChild(span);
+    });
+  }, 50);
+}
+
+function deleteRecord(id) {
+  pendingDeleteId = id;
+  document.getElementById('deleteModal').classList.add('open');
+}
+
+function confirmDelete() {
+  records = records.filter(r => r.id !== pendingDeleteId);
+  saveData();
+  closeModal();
+  renderRecords();
+  showToast('🗑️ تم الحذف');
+}
+
+function closeModal() {
+  document.getElementById('deleteModal').classList.remove('open');
+  pendingDeleteId = null;
+}
+
+// ============================================================
+// STATS
+// ============================================================
+function renderStats() {
+  // Year chart
+  const byYear = {};
+  records.forEach(r => {
+    const y = r.date.slice(0,4);
+    byYear[y] = (byYear[y] || 0) + (r.cost || 0);
+  });
+  const maxYear = Math.max(...Object.values(byYear));
+  const yearHtml = Object.entries(byYear).sort().map(([y,v]) => `
+    <div class="bar-item">
+      <div class="bar-label">${y}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(v/maxYear*100).toFixed(1)}%"></div></div>
+      <div class="bar-val">${v.toLocaleString('ar')} ﷼</div>
+    </div>`).join('');
+  document.getElementById('yearChart').innerHTML = yearHtml || '<p style="color:var(--muted);font-size:12px">لا بيانات</p>';
+
+  // Category chart
+  const byCat = {};
+  records.forEach(r => { byCat[r.category] = (byCat[r.category] || 0) + (r.cost || 0); });
+  const maxCat = Math.max(...Object.values(byCat));
+  const catHtml = Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([c,v]) => `
+    <div class="bar-item">
+      <div class="bar-label">${c}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(v/maxCat*100).toFixed(1)}%"></div></div>
+      <div class="bar-val">${v.toLocaleString('ar')} ﷼</div>
+    </div>`).join('');
+  document.getElementById('catChart').innerHTML = catHtml;
+
+  // Top 3
+  const top3 = [...records].sort((a,b)=>(b.cost||0)-(a.cost||0)).slice(0,3);
+  document.getElementById('topRecords').innerHTML = top3.map((r,i) => {
+    const medals = ['🥇','🥈','🥉'];
+    return `<div class="chart-bar-wrap" style="padding:12px 14px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:22px">${medals[i]}</span>
+        <div style="flex:1"><div style="font-size:13px;font-weight:700">${r.title}</div><div style="font-size:11px;color:var(--muted)">${r.date}</div></div>
+        <div style="font-size:16px;font-weight:700;font-family:'Rajdhani',sans-serif;color:var(--accent2)">${(r.cost||0).toLocaleString('ar')} ﷼</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+let toastTimer;
+function showToast(msg, err=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = err ? 'var(--danger)' : 'var(--success)';
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+loadData();
+renderRecords();
+document.getElementById('newDate').value = new Date().toISOString().split('T')[0];
+document.getElementById('deleteModal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
